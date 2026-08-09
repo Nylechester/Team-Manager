@@ -29,10 +29,10 @@ input,select,textarea{background:#0c1728;border:1px solid #304665;color:#fff;bor
 
 /* ===== FUTURISTIC MINIMAL UI ===== */
 :root{
-  --bg:#06090f;
-  --bg2:#0a0f18;
-  --panel:rgba(13,20,32,.80);
-  --panel2:rgba(16,25,39,.86);
+  --bg:#05070B;
+  --bg2:#080D14;
+  --panel:rgba(15,23,34,.80);
+  --panel2:rgba(18,28,41,.86);
   --line:rgba(120,148,178,.14);
   --line-bright:rgba(90,170,245,.30);
   --text:#e9eff8;
@@ -204,9 +204,10 @@ main::after{
   box-shadow:var(--shadow);
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);
-  transition:border-color .25s ease,box-shadow .25s ease;
+  transition:transform .22s ease,border-color .25s ease,box-shadow .25s ease;
 }
 .card:hover{
+  transform:translateY(-2px);
   border-color:rgba(90,170,245,.22);
   box-shadow:0 18px 50px rgba(0,0,0,.32),0 0 22px rgba(77,163,240,.03);
 }
@@ -232,6 +233,8 @@ main::after{
   border-color:rgba(90,170,245,.32);
   box-shadow:0 8px 22px rgba(0,0,0,.22),0 0 14px rgba(77,163,240,.05);
 }
+.btn:active{transform:translateY(0) scale(.97)}
+.btn[disabled]{opacity:.42;cursor:not-allowed;transform:none!important;box-shadow:none!important}
 .btn.primary{
   background:linear-gradient(135deg,#1a6ea8,#1d4a86);
   border-color:rgba(100,180,245,.38);
@@ -252,11 +255,12 @@ main::after{
   font-size:11px;
 }
 .table td{border-color:rgba(115,145,180,.12)}
+.table tbody tr:nth-child(even){background:rgba(255,255,255,.012)}
 .table tbody tr{
-  transition:background .18s ease,transform .18s ease;
+  transition:background .18s ease;
 }
 .table tbody tr:hover{
-  background:rgba(85,184,255,.035);
+  background:rgba(77,163,240,.05);
 }
 
 input,select,textarea{
@@ -274,6 +278,11 @@ input:focus,select:focus,textarea:focus{
   background:rgba(2,6,12,.72);
   backdrop-filter:blur(7px);
   -webkit-backdrop-filter:blur(7px);
+}
+.modal.show .box{animation:modalEnter .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes modalEnter{
+  0%{opacity:0;transform:translateY(10px) scale(.98)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
 }
 .box{
   background:linear-gradient(145deg,rgba(16,29,46,.97),rgba(8,16,28,.97));
