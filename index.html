@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BPO Performance Copilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>BPO Performance Copilot — Command Center</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#08111f;color:#e8eef8;font:14px "Segoe UI",Arial,sans-serif}
 header{height:64px;background:#0d1728;border-bottom:1px solid #263752;display:flex;align-items:center;padding:0 22px}
@@ -23,6 +26,284 @@ main{flex:1;padding:25px;max-width:1450px;margin:auto;width:100%}
 input,select,textarea{background:#0c1728;border:1px solid #304665;color:#fff;border-radius:7px;padding:9px}textarea{width:100%;min-height:110px}.filters{display:flex;gap:8px;margin-bottom:13px;flex-wrap:wrap}.notice{background:#17263d;border:1px solid #2b4161;border-radius:8px;padding:12px;color:#c4d0e1}.empty{padding:35px;text-align:center;color:#91a1b8}
 #error{display:none;margin:20px;background:#3d2026;border:1px solid #a74b59;border-radius:9px;padding:15px;color:#ffd7dc}
 @media(max-width:900px){.kpis,.three{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){nav{width:68px}nav button{font-size:0;text-align:center}main{padding:14px}.kpis,.three{grid-template-columns:1fr}.status{display:none}}
+
+/* ===== FUTURISTIC MINIMAL UI ===== */
+:root{
+  --bg:#06090f;
+  --bg2:#0a0f18;
+  --panel:rgba(13,20,32,.80);
+  --panel2:rgba(16,25,39,.86);
+  --line:rgba(120,148,178,.14);
+  --line-bright:rgba(90,170,245,.30);
+  --text:#e9eff8;
+  --muted:#7c8ba0;
+  --accent:#4da3f0;
+  --accent2:#2f6fc4;
+  --success:#3fcf98;
+  --warning:#e0b84f;
+  --danger:#f2596b;
+  --shadow:0 16px 46px rgba(0,0,0,.30);
+}
+
+html,body{
+  background:
+    radial-gradient(circle at 80% 8%,rgba(60,140,235,.07),transparent 30%),
+    radial-gradient(circle at 10% 85%,rgba(40,100,200,.05),transparent 28%),
+    var(--bg);
+  color:var(--text);
+  font-family:"Inter","Segoe UI",Arial,sans-serif;
+  letter-spacing:.005em;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Moving grid / light field */
+body::before{
+  content:"";
+  position:fixed;
+  inset:-25%;
+  z-index:-2;
+  pointer-events:none;
+  opacity:.16;
+  background:
+    linear-gradient(rgba(90,170,245,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(90,170,245,.05) 1px,transparent 1px);
+  background-size:58px 58px;
+  transform:perspective(700px) rotateX(58deg) translateY(-5%);
+  transform-origin:center top;
+  animation:gridDrift 46s linear infinite;
+}
+body::after{
+  content:"";
+  position:fixed;
+  width:38vw;
+  height:38vw;
+  min-width:320px;
+  min-height:320px;
+  left:50%;
+  top:16%;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(77,163,240,.09),rgba(47,111,196,.025) 40%,transparent 70%);
+  filter:blur(10px);
+  animation:orbFloat 18s ease-in-out infinite alternate;
+}
+
+@keyframes gridDrift{
+  from{transform:perspective(700px) rotateX(58deg) translate3d(0,-5%,0)}
+  to{transform:perspective(700px) rotateX(58deg) translate3d(-58px,58px,0)}
+}
+@keyframes orbFloat{
+  from{transform:translate3d(-4%,-2%,0) scale(.96)}
+  to{transform:translate3d(5%,4%,0) scale(1.05)}
+}
+@keyframes pageEnter{
+  0%{opacity:0;transform:translateY(8px) scale(.994);filter:blur(2px)}
+  60%{opacity:1}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+
+header{
+  height:64px;
+  background:rgba(6,10,17,.80);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  position:sticky;
+  top:0;
+  z-index:10;
+  box-shadow:0 8px 30px rgba(0,0,0,.12);
+  padding:0 26px;
+}
+.brand{
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.brand small{
+  color:#5f7186;
+  letter-spacing:.02em;
+  text-transform:none;
+  font-weight:400;
+}
+
+.layout{min-height:calc(100vh - 64px)}
+nav{
+  width:222px;
+  background:rgba(7,12,20,.66);
+  border-right:1px solid var(--line);
+  padding:20px 12px;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+nav button{
+  color:#76869c;
+  border:1px solid transparent;
+  border-radius:8px;
+  padding:10px 14px;
+  margin:2px 0;
+  font-size:13px;
+  letter-spacing:.01em;
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease;
+  position:relative;
+  overflow:hidden;
+}
+nav button::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:15%;
+  width:2px;
+  height:70%;
+  border-radius:3px;
+  background:var(--accent);
+  transform:scaleY(0);
+  transition:transform .22s ease;
+  box-shadow:0 0 14px rgba(85,184,255,.8);
+}
+nav button:hover{
+  color:#eaf4ff;
+  background:rgba(65,112,158,.10);
+  border-color:rgba(95,180,255,.12);
+  transform:translateX(3px);
+}
+nav button.active{
+  color:#f4f9ff;
+  background:linear-gradient(90deg,rgba(60,135,210,.16),rgba(60,135,210,.03));
+  border-color:rgba(90,170,245,.16);
+  box-shadow:inset 0 0 22px rgba(60,135,210,.05);
+}
+nav button.active::before{transform:scaleY(1)}
+
+main{
+  max-width:1500px;
+  padding:30px 32px;
+  position:relative;
+}
+main::after{
+  content:"";
+  position:fixed;
+  right:24px;
+  bottom:18px;
+  width:90px;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  opacity:.22;
+  pointer-events:none;
+}
+
+#app.nav-transition{
+  animation:pageEnter .38s cubic-bezier(.2,.8,.2,1);
+}
+
+.card{
+  background:linear-gradient(150deg,rgba(15,24,38,.86),rgba(9,15,25,.80));
+  border:1px solid var(--line);
+  border-radius:10px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  transition:border-color .25s ease,box-shadow .25s ease;
+}
+.card:hover{
+  border-color:rgba(90,170,245,.22);
+  box-shadow:0 18px 50px rgba(0,0,0,.32),0 0 22px rgba(77,163,240,.03);
+}
+
+.title h1{
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:-.02em;
+}
+.sub,.label{color:var(--muted)}
+
+.btn{
+  background:rgba(20,32,49,.78);
+  border-color:var(--line);
+  border-radius:7px;
+  font-weight:500;
+  letter-spacing:.01em;
+  transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+  box-shadow:0 4px 14px rgba(0,0,0,.12);
+}
+.btn:hover{
+  transform:translateY(-1px);
+  border-color:rgba(90,170,245,.32);
+  box-shadow:0 8px 22px rgba(0,0,0,.22),0 0 14px rgba(77,163,240,.05);
+}
+.btn.primary{
+  background:linear-gradient(135deg,#1a6ea8,#1d4a86);
+  border-color:rgba(100,180,245,.38);
+}
+.btn.good{background:linear-gradient(135deg,#153d35,#16322d)}
+.btn.warn{background:linear-gradient(135deg,#493b18,#352e19)}
+.btn.danger{background:linear-gradient(135deg,#4a2028,#351a23)}
+
+.tablewrap{
+  border-color:var(--line);
+  box-shadow:inset 0 0 30px rgba(0,0,0,.08);
+}
+.table th{
+  background:rgba(20,34,55,.88);
+  color:#aebed2;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  font-size:11px;
+}
+.table td{border-color:rgba(115,145,180,.12)}
+.table tbody tr{
+  transition:background .18s ease,transform .18s ease;
+}
+.table tbody tr:hover{
+  background:rgba(85,184,255,.035);
+}
+
+input,select,textarea{
+  background:rgba(7,15,26,.86);
+  border-color:var(--line);
+  outline:none;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:rgba(85,184,255,.55);
+  box-shadow:0 0 0 3px rgba(85,184,255,.07),0 0 18px rgba(85,184,255,.06);
+}
+
+.modal{
+  background:rgba(2,6,12,.72);
+  backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px);
+}
+.box{
+  background:linear-gradient(145deg,rgba(16,29,46,.97),rgba(8,16,28,.97));
+  border-color:rgba(95,180,255,.22);
+  box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 35px rgba(85,184,255,.06);
+}
+
+.status{color:var(--success);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.status:before{
+  background:var(--success);
+  box-shadow:0 0 10px rgba(63,207,152,.6);
+  animation:statusPulse 2.4s ease-in-out infinite;
+}
+.statusmeta{color:var(--muted);font-weight:400;text-transform:none;letter-spacing:.01em}
+@keyframes statusPulse{
+  0%,100%{opacity:.6;box-shadow:0 0 4px rgba(63,207,152,.35)}
+  50%{opacity:1;box-shadow:0 0 12px rgba(63,207,152,.8)}
+}
+
+@media(max-width:850px){
+  nav{width:76px;padding:12px 7px}
+  nav button{font-size:0;text-align:center;padding:12px 5px}
+  nav button::after{content:"";display:block;width:7px;height:7px;margin:auto;border-radius:50%;background:#62748a;transition:.2s}
+  nav button.active::after{background:var(--accent);box-shadow:0 0 10px rgba(85,184,255,.7)}
+  main{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+
 </style>
 
 <style>
@@ -38,314 +319,17 @@ small.muted{color:#91a1b8}
 </style>
 
 <style>
-/* ===== FUTURISTIC MINIMAL UI ===== */
-:root{
-  --bg:#070b12;
-  --panel:#0d131d;
-  --panel2:#111a27;
-  --line:rgba(122,154,190,.18);
-  --line2:rgba(92,150,214,.30);
-  --text:#edf4fb;
-  --muted:#7f91a7;
-  --accent:#5aa9ff;
-  --accent2:#7bd7ff;
-  --good:#48d6a0;
-  --warn:#e4c45f;
-  --bad:#ff6678;
-}
-html,body{
-  background:var(--bg);
-  color:var(--text);
-}
-body{
-  position:relative;
-  overflow-x:hidden;
-  background:
-    radial-gradient(circle at 75% 12%,rgba(42,118,190,.13),transparent 28%),
-    radial-gradient(circle at 18% 80%,rgba(30,76,125,.10),transparent 25%),
-    var(--bg);
-}
-body:before{
-  content:"";
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:-3;
-  background:
-    linear-gradient(rgba(92,150,214,.035) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(92,150,214,.035) 1px,transparent 1px);
-  background-size:42px 42px;
-  mask-image:linear-gradient(to bottom,black,transparent 92%);
-  animation:gridDrift 24s linear infinite;
-}
-body:after{
-  content:"";
-  position:fixed;
-  width:520px;
-  height:520px;
-  left:-180px;
-  top:18%;
-  border:1px solid rgba(90,169,255,.08);
-  border-radius:50%;
-  box-shadow:0 0 90px rgba(90,169,255,.06),inset 0 0 90px rgba(90,169,255,.025);
-  pointer-events:none;
-  z-index:-2;
-  animation:orbFloat 13s ease-in-out infinite;
-}
-@keyframes gridDrift{
-  from{transform:translate3d(0,0,0)}
-  to{transform:translate3d(42px,42px,0)}
-}
-@keyframes orbFloat{
-  0%,100%{transform:translate3d(0,0) scale(1)}
-  50%{transform:translate3d(90px,35px) scale(1.08)}
-}
-@keyframes pageIn{
-  from{opacity:0;transform:translateY(8px)}
-  to{opacity:1;transform:translateY(0)}
-}
-@keyframes pulseGlow{
-  0%,100%{box-shadow:0 0 0 rgba(90,169,255,0)}
-  50%{box-shadow:0 0 26px rgba(90,169,255,.10)}
-}
-@keyframes statusPulse{
-  0%,100%{opacity:.55;transform:scale(.9)}
-  50%{opacity:1;transform:scale(1.15)}
-}
-
-header{
-  height:68px;
-  background:rgba(7,12,20,.82);
-  backdrop-filter:blur(18px);
-  border-bottom:1px solid var(--line);
-  position:sticky;
-  top:0;
-  z-index:15;
-  box-shadow:0 8px 35px rgba(0,0,0,.18);
-}
-.brand{
-  font-size:17px;
-  letter-spacing:.2px;
-}
-.brand small{
-  color:#72859b;
-  letter-spacing:.35px;
-}
-.status{
-  color:#a6c9e9;
-  letter-spacing:.5px;
-}
-.status:before{
-  background:#59c8ff;
-  box-shadow:0 0 10px rgba(89,200,255,.8);
-  animation:statusPulse 2s ease-in-out infinite;
-}
-
-nav{
-  width:226px;
-  background:rgba(8,14,23,.76);
-  backdrop-filter:blur(16px);
-  border-right:1px solid var(--line);
-  padding:18px 11px;
-}
-nav button{
-  color:#8496aa;
-  padding:11px 13px;
-  border:1px solid transparent;
-  transition:all .22s ease;
-  position:relative;
-}
-nav button:before{
-  content:"";
-  position:absolute;
-  left:-1px;
-  top:25%;
-  height:50%;
-  width:2px;
-  border-radius:4px;
-  background:transparent;
-  transition:all .22s ease;
-}
-nav button:hover{
-  background:rgba(90,169,255,.055);
-  color:#dcecff;
-  transform:translateX(2px);
-}
-nav button.active{
-  background:linear-gradient(90deg,rgba(90,169,255,.13),rgba(90,169,255,.035));
-  color:#fff;
-  border-color:rgba(90,169,255,.10);
-}
-nav button.active:before{
-  background:var(--accent);
-  box-shadow:0 0 12px rgba(90,169,255,.8);
-}
-
-main{
-  padding:28px;
-  animation:pageIn .35s ease both;
-}
-.title h1{
-  font-size:27px;
-  letter-spacing:-.5px;
-}
-.sub,.label{
-  color:var(--muted);
-}
-
-.card{
-  background:linear-gradient(145deg,rgba(17,27,41,.92),rgba(10,17,27,.92));
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:18px;
-  box-shadow:0 12px 35px rgba(0,0,0,.14);
-  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
-}
-.card:hover{
-  border-color:rgba(90,169,255,.23);
-  box-shadow:0 16px 42px rgba(0,0,0,.22),0 0 25px rgba(90,169,255,.035);
-}
-.kpis .card{
-  position:relative;
-  overflow:hidden;
-}
-.kpis .card:after{
-  content:"";
-  position:absolute;
-  right:-35px;
-  top:-45px;
-  width:120px;
-  height:120px;
-  border:1px solid rgba(90,169,255,.08);
-  border-radius:50%;
-}
-.value{
-  font-size:29px;
-  letter-spacing:-.5px;
-}
-
-.btn{
-  background:rgba(20,31,47,.88);
-  border:1px solid rgba(110,145,180,.25);
-  transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
-}
-.btn:hover{
-  transform:translateY(-1px);
-  background:rgba(29,45,66,.95);
-  border-color:rgba(90,169,255,.42);
-  box-shadow:0 6px 18px rgba(0,0,0,.22);
-}
-.btn.primary{
-  background:linear-gradient(135deg,#1767aa,#155487);
-  border-color:rgba(91,177,255,.55);
-  box-shadow:0 0 18px rgba(35,126,200,.12);
-}
-.btn.primary:hover{
-  box-shadow:0 0 24px rgba(55,155,230,.22);
-}
-.btn.good{
-  background:rgba(22,60,49,.82);
-}
-.btn.warn{
-  background:rgba(73,59,24,.82);
-}
-.btn.danger{
-  background:rgba(74,32,40,.82);
-}
-
-input,select,textarea{
-  background:rgba(7,14,24,.86);
-  border:1px solid rgba(101,135,170,.25);
-  outline:none;
-  transition:border-color .18s ease,box-shadow .18s ease;
-}
-input:focus,select:focus,textarea:focus{
-  border-color:rgba(90,169,255,.58);
-  box-shadow:0 0 0 3px rgba(90,169,255,.07);
-}
-
-.tablewrap{
-  border-color:var(--line);
-  background:rgba(7,13,22,.35);
-}
-.table th{
-  background:rgba(19,32,49,.88);
-  color:#b7c8dc;
-  letter-spacing:.25px;
-}
-.table td{
-  border-bottom-color:rgba(122,154,190,.13);
-}
-.table tbody tr{
-  transition:background .18s ease;
-}
-.table tbody tr:hover{
-  background:rgba(90,169,255,.035);
-}
-
-.pill{
-  border:1px solid rgba(130,155,180,.10);
-}
-.pill.good{
-  box-shadow:0 0 12px rgba(72,214,160,.05);
-}
-.pill.warn{
-  box-shadow:0 0 12px rgba(228,196,95,.05);
-}
-.pill.bad{
-  box-shadow:0 0 12px rgba(255,102,120,.05);
-}
-
-.modal{
-  background:rgba(2,6,11,.76);
-  backdrop-filter:blur(8px);
-}
-.box{
-  background:linear-gradient(145deg,#111c2b,#0a121e);
-  border-color:rgba(90,169,255,.22);
-  box-shadow:0 25px 90px rgba(0,0,0,.55),0 0 45px rgba(90,169,255,.06);
-  animation:pageIn .25s ease both;
-}
-
-.notice{
-  background:rgba(23,38,61,.58);
-  border-color:rgba(90,169,255,.16);
-}
-.message{
-  background:rgba(5,12,21,.65);
-  border-color:rgba(105,140,175,.18);
-}
-
-.toast{
-  background:rgba(15,28,44,.94);
-  backdrop-filter:blur(12px);
-  border-color:rgba(90,169,255,.25);
-  box-shadow:0 14px 40px rgba(0,0,0,.38),0 0 24px rgba(90,169,255,.06);
-}
-
-.empty{
-  padding:50px 25px;
-}
-
-@media(max-width:650px){
-  nav{width:70px}
-  nav button{font-size:0}
-  main{padding:16px}
-  header{padding:0 15px}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*:before,*:after{
-    animation-duration:.001ms!important;
-    animation-iteration-count:1!important;
-    scroll-behavior:auto!important;
-    transition:none!important;
-  }
+nav button.nav-click{animation:navClick .32s ease}
+@keyframes navClick{
+  0%{box-shadow:0 0 0 0 rgba(85,184,255,.18)}
+  50%{box-shadow:0 0 0 5px rgba(85,184,255,.05)}
+  100%{box-shadow:0 0 0 0 rgba(85,184,255,0)}
 }
 </style>
 
 </head>
 <body>
-<header><div class="brand">BPO Performance Copilot<small>Live browser workspace · no Power Automate required</small></div><div class="status">Browser Mode: LOCAL + EMAIL</div></header>
+<header><div class="brand">BPO Performance Copilot<small>Live browser workspace · no Power Automate required</small></div><div class="status">SYSTEM ONLINE <span class="statusmeta">· LOCAL + EMAIL</span></div></header>
 <div class="layout"><nav id="nav"></nav><main id="app"></main></div>
 <div id="modal" class="modal"></div><div id="error"></div>
 
@@ -370,13 +354,13 @@ var seed=[
  {date:"2026-08-09",agent:"Ryan",email:"",aht:605,qa:.87,csat:.85,productivity:.94,fcr:.83,adherence:.93}
 ];
 
-var state={page:"Dashboard",notes:{},approvals:{},history:[],data:[],settings:{
+var state={page:"Dashboard",notes:{},approvals:{},messages:{},history:[],data:[],settings:{
   managerName:"",teamName:"",defaultSenderName:"BPO Performance Copilot",
   emailjsPublicKey:"",emailjsServiceId:"",emailjsTemplateId:""
 }};
 try{
  var raw=localStorage.getItem(KEY);
- if(raw){var saved=JSON.parse(raw)||{};state.page=saved.page||"Dashboard";state.notes=saved.notes||{};state.approvals=saved.approvals||{};state.history=saved.history||[];state.data=saved.data||[];state.settings=Object.assign(state.settings,saved.settings||{});}
+ if(raw){var saved=JSON.parse(raw)||{};state.page=saved.page||"Dashboard";state.notes=saved.notes||{};state.approvals=saved.approvals||{};state.messages=saved.messages||{};state.history=saved.history||[];state.data=saved.data||[];state.settings=Object.assign(state.settings,saved.settings||{});}
 }catch(e){}
 if(!state.data.length) state.data=seed.map(function(x){return Object.assign({},x);});
 
@@ -410,6 +394,8 @@ function focus(r){
  return s[2]==="None" ? "Maintain current performance and continue the habits that are working." : map[s[2]];
 }
 function motivation(r){ return dailyCoach(r); }
+function currentMessage(r){ return (Object.prototype.hasOwnProperty.call(state.messages,r.agent)) ? state.messages[r.agent] : motivation(r); }
+function hasCustomMessage(r){ return Object.prototype.hasOwnProperty.call(state.messages,r.agent); }
 function actionPlan(r){
  var s=getStatus(r);
  if(s[2]==="None") return "1. Sustain current habits.\n2. Keep monitoring all KPIs.\n3. Share one best practice that can help the team.";
@@ -492,28 +478,7 @@ function nav(){
  n.innerHTML=html;
  n.onclick=function(e){var b=e.target.closest?e.target.closest("button"):null;if(b&&b.dataset.page)go(b.dataset.page);};
 }
-function go(p){
-  if(state.page===p)return;
-  var app=document.getElementById("app");
-  if(app){
-    app.style.opacity="0";
-    app.style.transform="translateY(6px)";
-  }
-  state.page=p;save();
-  setTimeout(function(){
-    render();
-    var next=document.getElementById("app");
-    if(next){
-      next.style.opacity="0";
-      next.style.transform="translateY(6px)";
-      requestAnimationFrame(function(){
-        next.style.transition="opacity .3s ease,transform .3s ease";
-        next.style.opacity="1";
-        next.style.transform="translateY(0)";
-      });
-    }
-  },90);
-}
+function go(p){state.page=p;save();render();}
 function render(){nav();var fn=pages[state.page]||pages.Dashboard;document.getElementById("app").innerHTML=fn();bindPage();}
 function table(a){
  var h='<div class="tablewrap"><table class="table"><thead><tr><th>Agent</th><th>Email</th><th>AHT</th><th>QA</th><th>CSAT</th><th>Productivity</th><th>FCR</th><th>Adherence</th><th>Status</th><th></th></tr></thead><tbody>';
@@ -585,7 +550,17 @@ function saveSettings(){
  state.settings.emailjsTemplateId=document.getElementById("templateId").value.trim();
  save();toast("Settings saved on this device.");render();
 }
-function setApproval(name,s){state.approvals[name]={status:s,updated:new Date().toLocaleString()};addHistory(name,"Approval",s);openAgent(name);}
+var editingMessageFor=null;
+function setApproval(name,s){state.approvals[name]={status:s,updated:new Date().toLocaleString()};addHistory(name,"Approval",s);save();render();openAgent(name);}
+function dailyMessageBlock(r){
+ var name=r.agent,custom=hasCustomMessage(r);
+ if(editingMessageFor===name){
+  return '<div id="msgEditWrap"><textarea id="msgEdit">'+esc(currentMessage(r))+'</textarea>'+
+   '<div class="actions" style="margin-top:8px"><button class="btn primary" id="msgSave">Save Message</button><button class="btn" id="msgCancel">Cancel</button><button class="btn warn" id="msgRestore">Restore Default</button></div></div>';
+ }
+ return '<div class="message" id="msgView">'+esc(currentMessage(r))+'</div>'+
+  '<div class="actions" style="margin-top:8px"><button class="btn" id="msgEditBtn">Edit Message</button>'+(custom?'<button class="btn warn" id="msgRestoreView">Restore Default</button><span class="pill warn" style="margin-left:8px">Customized</span>':'')+'</div>';
+}
 function openAgent(name){
  var r=null;for(var i=0;i<state.data.length;i++)if(state.data[i].agent===name)r=state.data[i];if(!r)return;
  var s=getStatus(r),note=state.notes[name]||"",ap=state.approvals[name]?state.approvals[name].status:"Draft";
@@ -593,7 +568,7 @@ function openAgent(name){
  document.getElementById("modal").innerHTML='<div class="box"><div class="title"><div><h2>'+esc(name)+' — Daily Performance</h2><div class="sub">'+esc(r.date||new Date().toISOString().slice(0,10))+' · '+esc(r.email||"No email set")+'</div></div><button class="btn" id="closeBtn">Close</button></div>'+
  '<div class="grid three"><div class="card"><div class="label">AHT</div><div class="value">'+r.aht+'s</div></div><div class="card"><div class="label">QA</div><div class="value">'+pct(r.qa)+'</div></div><div class="card"><div class="label">CSAT</div><div class="value">'+pct(r.csat)+'</div></div></div>'+
  '<div class="notice" style="margin-top:13px">Status: <b>'+s[0]+'</b> &nbsp; Primary Gap: <b>'+s[2]+'</b><br><small class="muted">'+esc(trendText(r))+'</small></div>'+
- '<h3>Motivation</h3><div class="message">'+esc(motivation(r))+'</div>'+
+ '<h3>Daily Message</h3>'+dailyMessageBlock(r)+
  '<h3>What Needs Improvement</h3><div class="message">'+esc(focus(r))+'</div>'+
  '<h3>Action Plan</h3><div class="message">'+esc(actionPlan(r))+'</div>'+
  '<h3>Supervisor Notes</h3><textarea id="note">'+esc(note)+'</textarea>'+
@@ -601,10 +576,22 @@ function openAgent(name){
  '<p class="sub">Workflow: '+esc(ap)+'. '+(canSend?"Ready to send.":"Set the agent email and EmailJS settings before sending.")+'</p></div>';
  document.getElementById("modal").className="modal show";
  document.getElementById("closeBtn").onclick=closeModal;
- document.getElementById("saveNote").onclick=function(){state.notes[name]=document.getElementById("note").value;addHistory(name,"Supervisor Notes","Saved locally");openAgent(name);};
+ document.getElementById("saveNote").onclick=function(){state.notes[name]=document.getElementById("note").value;addHistory(name,"Supervisor Notes","Saved locally");save();render();openAgent(name);toast("Notes saved for "+name+".");};
  document.getElementById("approve").onclick=function(){setApproval(name,"Approved");};
  document.getElementById("revise").onclick=function(){setApproval(name,"Needs Revision");};
  var sb=document.getElementById("sendOne");if(sb)sb.onclick=function(){sendReport(r);};
+ var meb=document.getElementById("msgEditBtn");if(meb)meb.onclick=function(){editingMessageFor=name;openAgent(name);};
+ var mc=document.getElementById("msgCancel");if(mc)mc.onclick=function(){editingMessageFor=null;openAgent(name);};
+ var ms=document.getElementById("msgSave");if(ms)ms.onclick=function(){
+  var val=document.getElementById("msgEdit").value;
+  state.messages[name]=val;addHistory(name,"Daily Message","Customized message saved");save();editingMessageFor=null;render();openAgent(name);toast("Daily message saved for "+name+".");
+ };
+ function restoreDefault(){
+  if(!hasCustomMessage(r)){toast("Already using the default message.");return;}
+  delete state.messages[name];addHistory(name,"Daily Message","Restored default message");save();editingMessageFor=null;render();openAgent(name);toast("Default message restored for "+name+".");
+ }
+ var mr=document.getElementById("msgRestore");if(mr)mr.onclick=restoreDefault;
+ var mrv=document.getElementById("msgRestoreView");if(mrv)mrv.onclick=restoreDefault;
 }
 function closeModal(){document.getElementById("modal").className="modal";}
 function sendReport(r){
@@ -614,7 +601,7 @@ function sendReport(r){
  var s=getStatus(r), subject="Daily Performance — "+r.agent+" — "+(r.date||"Today");
  var params={
   to_email:r.email,agent_name:r.agent,report_date:r.date||new Date().toLocaleDateString(),
-  performance_summary:summary(r),motivation:motivation(r),improvement:focus(r),action_plan:actionPlan(r),
+  performance_summary:summary(r),motivation:currentMessage(r),improvement:focus(r),action_plan:actionPlan(r),
   manager_name:state.settings.managerName||"Supervisor",team_name:state.settings.teamName||"Team",
   subject:subject
  };
@@ -637,7 +624,7 @@ function sendAll(){
   var r=list[i++];
   emailjs.send(state.settings.emailjsServiceId,state.settings.emailjsTemplateId,{
    to_email:r.email,agent_name:r.agent,report_date:r.date||new Date().toLocaleDateString(),
-   performance_summary:summary(r),motivation:motivation(r),improvement:focus(r),action_plan:actionPlan(r),
+   performance_summary:summary(r),motivation:currentMessage(r),improvement:focus(r),action_plan:actionPlan(r),
    manager_name:state.settings.managerName||"Supervisor",team_name:state.settings.teamName||"Team",
    subject:generatedSubject(r)
   }).then(function(){ok++;addHistory(r.agent,"Daily Report Sent","Email sent to "+r.email);next();},
@@ -653,6 +640,7 @@ function removeAgent(name){
   state.data=state.data.filter(function(r){return r.agent!==name;});
   delete state.notes[name];
   delete state.approvals[name];
+  delete state.messages[name];
   addHistory(name,"Agent Removed","Removed "+count+" performance record"+(count===1?"":"s"));
   save();
   closeModal();
@@ -669,9 +657,11 @@ function addAgentDialog(){
  document.getElementById("modal").className="modal show";document.getElementById("closeBtn").onclick=closeModal;
  document.getElementById("createAgent").onclick=function(){
   var name=document.getElementById("aName").value.trim();if(!name){toast("Enter an agent name.");return;}
-  function ratio(id){var v=document.getElementById(id).value.replace("%","");return Number(v)/100;}
-  state.data.push({date:document.getElementById("aDate").value,agent:name,email:document.getElementById("aEmail").value.trim(),aht:num(document.getElementById("aAht").value),qa:ratio("aQa"),csat:ratio("aCsat"),productivity:ratio("aProd"),fcr:ratio("aFcr"),adherence:ratio("aAdh")});
-  addHistory(name,"Agent Added","Added manually");closeModal();render();
+  function ratio(id){var v=document.getElementById(id).value;if(typeof v==="string"&&v.indexOf("%")>=0)return parseFloat(v)/100;var n=Number(v);return n>1?n/100:n;}
+  var rec={date:document.getElementById("aDate").value||new Date().toISOString().slice(0,10),agent:name,email:document.getElementById("aEmail").value.trim(),aht:num(document.getElementById("aAht").value),qa:ratio("aQa"),csat:ratio("aCsat"),productivity:ratio("aProd"),fcr:ratio("aFcr"),adherence:ratio("aAdh")};
+  state.data.push(rec);
+  addHistory(name,"Agent Added","Added manually");save();closeModal();render();
+  toast(name+" added.");
  };
 }
 function importDialog(){
@@ -722,19 +712,30 @@ render();
 
 <script>
 (function(){
-  var layer=document.createElement("div");
-  layer.setAttribute("aria-hidden","true");
-  layer.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden";
-  for(var i=0;i<18;i++){
-    var p=document.createElement("i");
-    var x=Math.random()*100, y=Math.random()*100, d=10+Math.random()*16;
-    p.style.cssText="position:absolute;width:2px;height:2px;border-radius:50%;left:"+x+"%;top:"+y+"%;background:rgba(100,190,255,.55);box-shadow:0 0 8px rgba(100,190,255,.5);opacity:.15;animation:floatDot "+d+"s ease-in-out "+(-Math.random()*d)+"s infinite alternate";
-    layer.appendChild(p);
+  var app=document.getElementById("app");
+  if(!app) return;
+
+  function animatePage(){
+    app.classList.remove("nav-transition");
+    void app.offsetWidth;
+    app.classList.add("nav-transition");
+    window.setTimeout(function(){app.classList.remove("nav-transition");},480);
   }
-  var style=document.createElement("style");
-  style.textContent="@keyframes floatDot{from{transform:translate3d(-20px,10px,0);opacity:.08}to{transform:translate3d(30px,-25px,0);opacity:.4}}";
-  document.head.appendChild(style);
-  document.body.appendChild(layer);
+
+  var observer=new MutationObserver(function(records){
+    var changed=records.some(function(r){return r.type==="childList" && (r.addedNodes.length || r.removedNodes.length);});
+    if(changed) animatePage();
+  });
+  observer.observe(app,{childList:true,subtree:false});
+
+  document.addEventListener("click",function(e){
+    var navButton=e.target.closest && e.target.closest("nav button");
+    if(navButton){
+      navButton.classList.remove("nav-click");
+      void navButton.offsetWidth;
+      navButton.classList.add("nav-click");
+    }
+  });
 })();
 </script>
 
