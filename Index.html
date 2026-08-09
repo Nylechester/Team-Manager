@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BPO Performance Copilot — Command Center</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#08111f;color:#e8eef8;font:14px "Segoe UI",Arial,sans-serif}
+header{height:64px;background:#0d1728;border-bottom:1px solid #263752;display:flex;align-items:center;padding:0 22px}
+.brand{font-size:18px;font-weight:700}.brand small{display:block;color:#91a1b8;font-size:11px;font-weight:400;margin-top:3px}
+.status{margin-left:auto;color:#e6c85a;font-size:12px}.status:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e6c85a;margin-right:7px}
+.layout{display:flex;min-height:calc(100vh - 64px)}nav{width:220px;background:#0b1423;border-right:1px solid #263752;padding:15px 10px}
+nav button{width:100%;background:transparent;color:#9aa9be;border:0;text-align:left;padding:11px 13px;border-radius:8px;margin:2px 0;cursor:pointer;font:inherit}
+nav button:hover,nav button.active{background:#182840;color:#fff}
+main{flex:1;padding:25px;max-width:1450px;margin:auto;width:100%}
+.title{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:18px}.title h1{margin:0;font-size:25px}.sub{color:#91a1b8;margin-top:5px}
+.btn{border:1px solid #304665;background:#17263d;color:#fff;padding:9px 13px;border-radius:7px;cursor:pointer}.btn.primary{background:#1767aa;border-color:#3489d2}.btn.good{background:#163c31;border-color:#2a7459}.btn.warn{background:#493b18;border-color:#826e2c}.btn.danger{background:#4a2028;border-color:#8d3f4b}.btn.small{padding:6px 9px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(4,1fr)}.three{grid-template-columns:repeat(3,1fr)}
+.card{background:#111e32;border:1px solid #263752;border-radius:11px;padding:17px}.label{color:#91a1b8;font-size:12px}.value{font-size:27px;font-weight:700;margin:6px 0}.goodtxt{color:#45d49d}.warntxt{color:#e6c85a}.badtxt{color:#ff7280}
+.tablewrap{overflow:auto;border:1px solid #263752;border-radius:9px}.table{border-collapse:collapse;width:100%;min-width:800px}.table th,.table td{padding:10px 11px;border-bottom:1px solid #263752;text-align:left}.table th{background:#142138;color:#b9c7da}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#202e43;font-size:11px}.pill.good{background:#15372d;color:#66dfad}.pill.warn{background:#403719;color:#f0d56b}.pill.bad{background:#411f27;color:#ff8893}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:20;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.box{background:#112039;border:1px solid #3a5273;border-radius:12px;padding:22px;width:min(850px,95vw);max-height:90vh;overflow:auto}
+input,select,textarea{background:#0c1728;border:1px solid #304665;color:#fff;border-radius:7px;padding:9px}textarea{width:100%;min-height:110px}.filters{display:flex;gap:8px;margin-bottom:13px;flex-wrap:wrap}.notice{background:#17263d;border:1px solid #2b4161;border-radius:8px;padding:12px;color:#c4d0e1}.empty{padding:35px;text-align:center;color:#91a1b8}
+#error{display:none;margin:20px;background:#3d2026;border:1px solid #a74b59;border-radius:9px;padding:15px;color:#ffd7dc}
+@media(max-width:900px){.kpis,.three{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){nav{width:68px}nav button{font-size:0;text-align:center}main{padding:14px}.kpis,.three{grid-template-columns:1fr}.status{display:none}}
+
+/* ===== FUTURISTIC MINIMAL UI ===== */
+:root{
+  --bg:#070b12;
+  --bg2:#0b111b;
+  --panel:rgba(14,22,35,.82);
+  --panel2:rgba(17,28,44,.88);
+  --line:rgba(115,145,180,.18);
+  --line-bright:rgba(95,180,255,.34);
+  --text:#edf4ff;
+  --muted:#8291a7;
+  --accent:#55b8ff;
+  --accent2:#7c6cff;
+  --success:#49d6a2;
+  --warning:#e9c65a;
+  --danger:#ff6478;
+  --shadow:0 18px 55px rgba(0,0,0,.28);
+}
+
+html,body{
+  background:
+    radial-gradient(circle at 78% 12%,rgba(55,137,255,.10),transparent 28%),
+    radial-gradient(circle at 15% 82%,rgba(124,108,255,.08),transparent 25%),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  letter-spacing:.01em;
+}
+
+/* Moving grid / light field */
+body::before{
+  content:"";
+  position:fixed;
+  inset:-25%;
+  z-index:-2;
+  pointer-events:none;
+  opacity:.34;
+  background:
+    linear-gradient(rgba(95,180,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(95,180,255,.045) 1px,transparent 1px);
+  background-size:58px 58px;
+  transform:perspective(700px) rotateX(58deg) translateY(-5%);
+  transform-origin:center top;
+  animation:gridDrift 24s linear infinite;
+}
+body::after{
+  content:"";
+  position:fixed;
+  width:42vw;
+  height:42vw;
+  min-width:360px;
+  min-height:360px;
+  left:48%;
+  top:18%;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(73,184,255,.12),rgba(124,108,255,.035) 38%,transparent 70%);
+  filter:blur(8px);
+  animation:orbFloat 11s ease-in-out infinite alternate;
+}
+
+@keyframes gridDrift{
+  from{transform:perspective(700px) rotateX(58deg) translate3d(0,-5%,0)}
+  to{transform:perspective(700px) rotateX(58deg) translate3d(-58px,58px,0)}
+}
+@keyframes orbFloat{
+  from{transform:translate3d(-5%,-3%,0) scale(.94)}
+  to{transform:translate3d(7%,5%,0) scale(1.08)}
+}
+@keyframes pageEnter{
+  0%{opacity:0;transform:translateY(10px) scale(.992);filter:blur(3px)}
+  60%{opacity:1}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+
+header{
+  height:68px;
+  background:rgba(7,12,20,.78);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  position:sticky;
+  top:0;
+  z-index:10;
+  box-shadow:0 8px 30px rgba(0,0,0,.12);
+}
+.brand{
+  font-size:17px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.brand small{
+  color:#6f8199;
+  letter-spacing:.03em;
+}
+
+.layout{min-height:calc(100vh - 68px)}
+nav{
+  width:230px;
+  background:rgba(8,14,24,.70);
+  border-right:1px solid var(--line);
+  padding:18px 12px;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+nav button{
+  color:#7f8da2;
+  border:1px solid transparent;
+  border-radius:9px;
+  padding:10px 13px;
+  margin:3px 0;
+  transition:all .22s ease;
+  position:relative;
+  overflow:hidden;
+}
+nav button::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:15%;
+  width:2px;
+  height:70%;
+  border-radius:3px;
+  background:var(--accent);
+  transform:scaleY(0);
+  transition:transform .22s ease;
+  box-shadow:0 0 14px rgba(85,184,255,.8);
+}
+nav button:hover{
+  color:#eaf4ff;
+  background:rgba(65,112,158,.10);
+  border-color:rgba(95,180,255,.12);
+  transform:translateX(3px);
+}
+nav button.active{
+  color:#f4f9ff;
+  background:linear-gradient(90deg,rgba(65,142,204,.17),rgba(124,108,255,.06));
+  border-color:rgba(95,180,255,.18);
+  box-shadow:inset 0 0 22px rgba(75,150,220,.05);
+}
+nav button.active::before{transform:scaleY(1)}
+
+main{
+  max-width:1500px;
+  padding:28px;
+  position:relative;
+}
+main::after{
+  content:"";
+  position:fixed;
+  right:24px;
+  bottom:18px;
+  width:110px;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  opacity:.35;
+  pointer-events:none;
+}
+
+#app.nav-transition{
+  animation:pageEnter .42s cubic-bezier(.2,.8,.2,1);
+}
+
+.card{
+  background:linear-gradient(145deg,rgba(17,29,45,.88),rgba(10,18,30,.78));
+  border:1px solid var(--line);
+  border-radius:12px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.card:hover{
+  border-color:rgba(95,180,255,.25);
+  box-shadow:0 20px 60px rgba(0,0,0,.34),0 0 25px rgba(85,184,255,.035);
+}
+
+.title h1{
+  font-size:26px;
+  letter-spacing:-.025em;
+}
+.sub,.label{color:var(--muted)}
+
+.btn{
+  background:rgba(22,36,55,.82);
+  border-color:var(--line);
+  border-radius:8px;
+  transition:all .2s ease;
+  box-shadow:0 5px 18px rgba(0,0,0,.14);
+}
+.btn:hover{
+  transform:translateY(-1px);
+  border-color:rgba(95,180,255,.35);
+  box-shadow:0 8px 24px rgba(0,0,0,.24),0 0 18px rgba(85,184,255,.06);
+}
+.btn.primary{
+  background:linear-gradient(135deg,#176da9,#244c92);
+  border-color:rgba(100,190,255,.42);
+}
+.btn.good{background:linear-gradient(135deg,#153d35,#16322d)}
+.btn.warn{background:linear-gradient(135deg,#493b18,#352e19)}
+.btn.danger{background:linear-gradient(135deg,#4a2028,#351a23)}
+
+.tablewrap{
+  border-color:var(--line);
+  box-shadow:inset 0 0 30px rgba(0,0,0,.08);
+}
+.table th{
+  background:rgba(20,34,55,.88);
+  color:#aebed2;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  font-size:11px;
+}
+.table td{border-color:rgba(115,145,180,.12)}
+.table tbody tr{
+  transition:background .18s ease,transform .18s ease;
+}
+.table tbody tr:hover{
+  background:rgba(85,184,255,.035);
+}
+
+input,select,textarea{
+  background:rgba(7,15,26,.86);
+  border-color:var(--line);
+  outline:none;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:rgba(85,184,255,.55);
+  box-shadow:0 0 0 3px rgba(85,184,255,.07),0 0 18px rgba(85,184,255,.06);
+}
+
+.modal{
+  background:rgba(2,6,12,.72);
+  backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px);
+}
+.box{
+  background:linear-gradient(145deg,rgba(16,29,46,.97),rgba(8,16,28,.97));
+  border-color:rgba(95,180,255,.22);
+  box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 35px rgba(85,184,255,.06);
+}
+
+.status{color:var(--success)}
+.status:before{
+  background:var(--success);
+  box-shadow:0 0 10px rgba(73,214,162,.65);
+  animation:statusPulse 2s ease-in-out infinite;
+}
+@keyframes statusPulse{
+  0%,100%{opacity:.65;box-shadow:0 0 5px rgba(73,214,162,.4)}
+  50%{opacity:1;box-shadow:0 0 14px rgba(73,214,162,.85)}
+}
+
+@media(max-width:850px){
+  nav{width:76px;padding:12px 7px}
+  nav button{font-size:0;text-align:center;padding:12px 5px}
+  nav button::after{content:"";display:block;width:7px;height:7px;margin:auto;border-radius:50%;background:#62748a;transition:.2s}
+  nav button.active::after{background:var(--accent);box-shadow:0 0 10px rgba(85,184,255,.7)}
+  main{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+
+</style>
+
+<style>
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-grid label{display:flex;flex-direction:column;gap:6px;color:#b9c7da;font-size:12px}
+.form-grid .full{grid-column:1/-1}
+.statline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #263752}
+.statline:last-child{border-bottom:0}
+.message{white-space:pre-wrap;background:#0c1728;border:1px solid #304665;border-radius:8px;padding:13px;line-height:1.55}
+.toast{position:fixed;right:18px;bottom:18px;z-index:50;background:#16263e;border:1px solid #3a5273;padding:12px 15px;border-radius:9px;box-shadow:0 10px 30px #0008}
+small.muted{color:#91a1b8}
+@media(max-width:650px){.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.box{padding:15px}}
+</style>
+
+<style>
+nav button.nav-click{animation:navClick .32s ease}
+@keyframes navClick{
+  0%{box-shadow:0 0 0 0 rgba(85,184,255,.18)}
+  50%{box-shadow:0 0 0 5px rgba(85,184,255,.05)}
+  100%{box-shadow:0 0 0 0 rgba(85,184,255,0)}
+}
+</style>
+
+</head>
+<body>
+<header><div class="brand">BPO Performance Copilot<small>Live browser workspace · no Power Automate required</small></div><div class="status">Browser Mode: LOCAL + EMAIL</div></header>
+<div class="layout"><nav id="nav"></nav><main id="app"></main></div>
+<div id="modal" class="modal"></div><div id="error"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+var KEY="bpo-copilot-live-v1";
+var TARGET={aht:600,qa:.90,csat:.90,productivity:.95,fcr:.85,adherence:.95};
+var seed=[
+ {date:"2026-08-09",agent:"John",email:"",aht:720,qa:.84,csat:.86,productivity:.92,fcr:.81,adherence:.96},
+ {date:"2026-08-09",agent:"Maria",email:"",aht:580,qa:.94,csat:.93,productivity:.98,fcr:.89,adherence:.97},
+ {date:"2026-08-09",agent:"Alex",email:"",aht:650,qa:.79,csat:.82,productivity:.88,fcr:.78,adherence:.94},
+ {date:"2026-08-09",agent:"Sarah",email:"",aht:610,qa:.89,csat:.91,productivity:.94,fcr:.86,adherence:.96},
+ {date:"2026-08-09",agent:"David",email:"",aht:540,qa:.91,csat:.88,productivity:1.01,fcr:.87,adherence:.98},
+ {date:"2026-08-09",agent:"Kevin",email:"",aht:590,qa:.88,csat:.87,productivity:.96,fcr:.84,adherence:.95},
+ {date:"2026-08-09",agent:"Angela",email:"",aht:625,qa:.92,csat:.94,productivity:.93,fcr:.90,adherence:.97},
+ {date:"2026-08-09",agent:"Mark",email:"",aht:575,qa:.96,csat:.95,productivity:.99,fcr:.92,adherence:.99},
+ {date:"2026-08-09",agent:"Lisa",email:"",aht:690,qa:.91,csat:.90,productivity:.89,fcr:.86,adherence:.96},
+ {date:"2026-08-09",agent:"Ryan",email:"",aht:605,qa:.87,csat:.85,productivity:.94,fcr:.83,adherence:.93}
+];
+
+var state={page:"Dashboard",notes:{},approvals:{},history:[],data:[],settings:{
+  managerName:"",teamName:"",defaultSenderName:"BPO Performance Copilot",
+  emailjsPublicKey:"",emailjsServiceId:"",emailjsTemplateId:""
+}};
+try{
+ var raw=localStorage.getItem(KEY);
+ if(raw){var saved=JSON.parse(raw)||{};state.page=saved.page||"Dashboard";state.notes=saved.notes||{};state.approvals=saved.approvals||{};state.history=saved.history||[];state.data=saved.data||[];state.settings=Object.assign(state.settings,saved.settings||{});}
+}catch(e){}
+if(!state.data.length) state.data=seed.map(function(x){return Object.assign({},x);});
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];});}
+function pct(x){return (Number(x)*100).toFixed(1)+"%";}
+function num(v){return Number(v)||0;}
+function getStatus(r){
+ var gaps=[
+  ["AHT",r.aht>TARGET.aht?(r.aht-TARGET.aht)/TARGET.aht:0],
+  ["QA",r.qa<TARGET.qa?(TARGET.qa-r.qa)/TARGET.qa:0],
+  ["CSAT",r.csat<TARGET.csat?(TARGET.csat-r.csat)/TARGET.csat:0],
+  ["Productivity",r.productivity<TARGET.productivity?(TARGET.productivity-r.productivity)/TARGET.productivity:0],
+  ["FCR",r.fcr<TARGET.fcr?(TARGET.fcr-r.fcr)/TARGET.fcr:0],
+  ["Adherence",r.adherence<TARGET.adherence?(TARGET.adherence-r.adherence)/TARGET.adherence:0]
+ ];
+ var p=gaps[0]; for(var i=1;i<gaps.length;i++) if(gaps[i][1]>p[1]) p=gaps[i];
+ if(p[1]===0)return ["ON TARGET","good","None"];
+ return [p[1]>.03?"NEEDS IMPROVEMENT":"NEEDS MONITORING",p[1]>.03?"bad":"warn",p[0]];
+}
+function focus(r){
+ var s=getStatus(r);
+ var map={
+  AHT:"Reduce handle time by using a tighter call structure, confirming the issue early, and avoiding unnecessary hold time.",
+  QA:"Improve quality by following the required process, probing accurately, documenting correctly, and validating before closing.",
+  CSAT:"Improve customer experience through clearer ownership, empathy, expectation setting, and confident resolution.",
+  Productivity:"Improve productivity by staying focused between contacts, reducing avoidable idle time, and following the expected workflow.",
+  FCR:"Improve first-contact resolution by identifying the root cause, checking all available solutions, and confirming resolution before closing.",
+  Adherence:"Improve schedule adherence by following the planned schedule, minimizing unplanned offline time, and communicating exceptions promptly."
+ };
+ return s[2]==="None" ? "Maintain current performance and continue the habits that are working." : map[s[2]];
+}
+function motivation(r){ return dailyCoach(r); }
+function actionPlan(r){
+ var s=getStatus(r);
+ if(s[2]==="None") return "1. Sustain current habits.\n2. Keep monitoring all KPIs.\n3. Share one best practice that can help the team.";
+ return "1. Focus on " + s[2] + " during the next shift.\n2. Apply the coaching recommendation consistently.\n3. Review the result at the next performance check-in.\n4. Maintain all other KPIs while improving the primary gap.";
+}
+function summary(r){
+ return "AHT: "+r.aht+"s | QA: "+pct(r.qa)+" | CSAT: "+pct(r.csat)+" | Productivity: "+pct(r.productivity)+" | FCR: "+pct(r.fcr)+" | Adherence: "+pct(r.adherence)+" | Status: "+getStatus(r)[0]+" | Primary gap: "+getStatus(r)[2];
+}
+
+function previousRecord(r){
+ var dates=state.data.map(function(x){return x.date;}).filter(Boolean).sort();
+ var unique=[],seen={};
+ for(var i=0;i<dates.length;i++){if(!seen[dates[i]]){seen[dates[i]]=1;unique.push(dates[i]);}}
+ var idx=unique.indexOf(r.date);
+ if(idx<=0)return null;
+ var prevDate=unique[idx-1],prev=null;
+ for(var j=0;j<state.data.length;j++)if(state.data[j].agent===r.agent&&state.data[j].date===prevDate)prev=state.data[j];
+ return prev;
+}
+function trendText(r){
+ var p=previousRecord(r); if(!p)return "This is the first recorded day for this agent, so today's results will be our baseline.";
+ var parts=[];
+ function add(label,now,old,inverse){
+   var d=now-old, improved=inverse?d<0:d>0;
+   if(Math.abs(d)<0.005)return;
+   parts.push(label+" "+(improved?"improved":"moved away from target")+" by "+(Math.abs(d)*100).toFixed(1)+" percentage points");
+ }
+ add("QA",r.qa,p.qa,false); add("CSAT",r.csat,p.csat,false); add("Productivity",r.productivity,p.productivity,false);
+ add("FCR",r.fcr,p.fcr,false); add("Adherence",r.adherence,p.adherence,false);
+ if(r.aht!==p.aht)parts.push("AHT "+(r.aht<p.aht?"improved":"increased")+" by "+Math.abs(r.aht-p.aht)+" seconds");
+ return parts.length?parts.join("; ")+".":"Performance was broadly stable compared with the previous recorded day.";
+}
+function dailyCoach(r){
+ var s=getStatus(r),p=previousRecord(r),trend=trendText(r),name=r.agent;
+ var positive=[];
+ if(r.qa>=TARGET.qa)positive.push("quality");
+ if(r.csat>=TARGET.csat)positive.push("customer satisfaction");
+ if(r.productivity>=TARGET.productivity)positive.push("productivity");
+ if(r.fcr>=TARGET.fcr)positive.push("first-contact resolution");
+ if(r.adherence>=TARGET.adherence)positive.push("schedule adherence");
+ if(r.aht<=TARGET.aht)positive.push("handle time");
+ var opening="Hi "+name+", ";
+ if(s[2]==="None"){
+   opening+="you had a strong day. ";
+   if(positive.length)opening+="You're currently meeting the target for "+positive.slice(0,3).join(", ")+(positive.length>3?" and more":"")+". ";
+   opening+="The goal now is consistency rather than simply chasing a higher number.";
+ }else{
+   opening+="thank you for today's effort. ";
+   if(positive.length)opening+="You already have a solid base with "+positive.slice(0,2).join(" and ")+". ";
+   opening+="The main opportunity today is "+s[2]+".";
+ }
+ var recognition=p ? " Compared with your previous recorded result, "+trend.toLowerCase() : " "+trend;
+ var improvement=s[2]==="None"
+   ? "There is no major KPI gap to call out today. Keep protecting the behaviors that are giving you consistent results."
+   : "The biggest gap is "+s[2]+". "+focus(r);
+ var coaching=s[2]==="None"
+   ? "For the next shift, keep your current routine, continue checking your results, and share a useful practice with the team if you can."
+   : "For the next shift, focus on one behavior rather than trying to fix everything at once. "+actionPlan(r).replace(/\n/g," ");
+ var close=s[2]==="None"
+   ? "Keep the momentum going—you are setting a good example through consistency."
+   : "This is a coaching opportunity, not a label. Small improvements repeated consistently will move the result. You've got this.";
+ return opening+recognition+"\n\nWHAT'S GOING WELL\n"+(positive.length? "You're meeting target in: "+positive.join(", ")+".":"Let's build on the areas where you're already showing consistency.")+
+   "\n\nWHAT TO IMPROVE\n"+improvement+
+   "\n\nHOW TO IMPROVE\n"+coaching+
+   "\n\n"+close;
+}
+function generatedSubject(r){
+ var s=getStatus(r); return "Your Daily Performance Coaching — "+r.agent+" — "+(r.date||"Today")+" ("+s[0]+")";
+}
+
+function addHistory(agent,action,detail){
+ state.history.push({time:new Date().toLocaleString(),agent:agent,action:action,detail:detail});
+ save();
+}
+function toast(msg){var old=document.querySelector(".toast");if(old)old.remove();var d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(function(){d.remove();},3500);}
+function nav(){
+ var items=["Dashboard","KPI & Performance","QC","Coaching","Review Queue","History","Command Center","Settings"];
+ var n=document.getElementById("nav"),html="";
+ for(var i=0;i<items.length;i++) html+='<button class="'+(state.page===items[i]?"active":"")+'" data-page="'+esc(items[i])+'">'+esc(items[i])+"</button>";
+ n.innerHTML=html;
+ n.onclick=function(e){var b=e.target.closest?e.target.closest("button"):null;if(b&&b.dataset.page)go(b.dataset.page);};
+}
+function go(p){state.page=p;save();render();}
+function render(){nav();var fn=pages[state.page]||pages.Dashboard;document.getElementById("app").innerHTML=fn();bindPage();}
+function table(a){
+ var h='<div class="tablewrap"><table class="table"><thead><tr><th>Agent</th><th>Email</th><th>AHT</th><th>QA</th><th>CSAT</th><th>Productivity</th><th>FCR</th><th>Adherence</th><th>Status</th><th></th></tr></thead><tbody>';
+ for(var i=0;i<a.length;i++){var r=a[i],s=getStatus(r);h+='<tr><td><b>'+esc(r.agent)+'</b></td><td>'+esc(r.email||"Not set")+'</td><td>'+r.aht+'s</td><td>'+pct(r.qa)+'</td><td>'+pct(r.csat)+'</td><td>'+pct(r.productivity)+'</td><td>'+pct(r.fcr)+'</td><td>'+pct(r.adherence)+'</td><td><span class="pill '+s[1]+'">'+s[0]+'</span></td><td><button class="btn small" data-agent="'+esc(r.agent)+'">View</button><button class="btn danger small" data-remove-agent="'+esc(r.agent)+'">Remove</button></td></tr>';}
+ return h+"</tbody></table></div>";
+}
+
+var pages={};
+pages.Dashboard=function(){
+ var c={good:0,warn:0,bad:0};for(var i=0;i<state.data.length;i++)c[getStatus(state.data[i])[1]]++;
+ return '<div class="title"><div><h1>Dashboard</h1><div class="sub">Live browser-based performance workspace. Data is saved on this device.</div></div><div class="actions"><button class="btn primary" id="importBtn">Import Excel / CSV</button><button class="btn" id="addBtn">Add Agent</button></div></div>'+
+ '<div class="grid kpis"><div class="card"><div class="label">Agents</div><div class="value">'+state.data.length+'</div></div><div class="card"><div class="label">On Target</div><div class="value goodtxt">'+c.good+'</div></div><div class="card"><div class="label">Needs Monitoring</div><div class="value warntxt">'+c.warn+'</div></div><div class="card"><div class="label">Needs Improvement</div><div class="value badtxt">'+c.bad+'</div></div></div>'+
+ '<div class="card" style="margin-top:14px"><h2>Agent Performance</h2>'+table(state.data)+'</div>';
+};
+pages["KPI & Performance"]=function(){
+ return '<div class="title"><div><h1>KPI &amp; Performance</h1><div class="sub">Search, filter, edit, and open a full daily performance report.</div></div><div class="actions"><button class="btn primary" id="importBtn">Import Excel / CSV</button><button class="btn" id="addBtn">Add Agent</button></div></div>'+
+ '<div class="filters"><input id="q" placeholder="Search agent or email"><select id="st"><option value="">All statuses</option><option>ON TARGET</option><option>NEEDS MONITORING</option><option>NEEDS IMPROVEMENT</option></select></div><div id="kt">'+table(state.data)+'</div>';
+};
+pages.QC=function(){
+ var n=0;for(var i=0;i<state.data.length;i++)if(state.data[i].qa<TARGET.qa)n++;
+ return '<div class="title"><div><h1>QC</h1><div class="sub">Quality control workspace.</div></div></div><div class="grid three"><div class="card"><div class="label">QA Target</div><div class="value goodtxt">'+pct(TARGET.qa)+'</div></div><div class="card"><div class="label">Below Target</div><div class="value warntxt">'+n+'</div></div><div class="card"><div class="label">Email Delivery</div><div class="value '+(emailReady()?"goodtxt":"warntxt")+'">'+(emailReady()?"READY":"SETTINGS NEEDED")+'</div></div></div><div class="card" style="margin-top:14px"><h2>QC Review</h2><p class="sub">Open an agent to see QA context, coaching notes, action plan, and the daily message.</p><button class="btn primary" id="kpiBtn">Review KPI Results</button></div>';
+};
+pages.Coaching=function(){
+ var h='<div class="title"><div><h1>Coaching</h1><div class="sub">Automatically generated motivation, improvement focus, and action plan.</div></div><button class="btn primary" id="sendAllBtn">Send All Daily Reports</button></div><div class="grid three">';
+ for(var i=0;i<state.data.length;i++){var r=state.data[i],s=getStatus(r);h+='<div class="card"><h3>'+esc(r.agent)+'</h3><span class="pill '+s[1]+'">'+s[0]+'</span><p><b>Primary focus:</b> '+s[2]+'</p><p class="sub">'+esc(focus(r))+'</p><button class="btn primary" data-agent="'+esc(r.agent)+'">Open Coaching</button></div>';}
+ return h+"</div>";
+};
+pages["Review Queue"]=function(){
+ var keys=[];for(var k in state.approvals)if(Object.prototype.hasOwnProperty.call(state.approvals,k))keys.push(k);
+ var h='<div class="title"><div><h1>Review Queue</h1><div class="sub">Supervisor approval workflow before sending.</div></div></div><div class="card">';
+ if(!keys.length)return h+'<div class="empty">No approvals started yet. Open an agent to begin.</div></div>';
+ h+='<div class="tablewrap"><table class="table"><tr><th>Agent</th><th>Status</th><th>Updated</th></tr>';
+ for(var i=0;i<keys.length;i++){var a=keys[i],v=state.approvals[a];h+='<tr><td>'+esc(a)+'</td><td>'+esc(v.status)+'</td><td>'+esc(v.updated)+'</td></tr>';}
+ return h+'</table></div></div>';
+};
+pages.History=function(){
+ var h='<div class="title"><div><h1>History</h1><div class="sub">Local activity, approvals, and send results.</div></div></div><div class="card">';
+ if(!state.history.length)return h+'<div class="empty">No history yet.</div></div>';
+ h+='<div class="tablewrap"><table class="table"><tr><th>Time</th><th>Agent</th><th>Action</th><th>Detail</th></tr>';
+ for(var i=state.history.length-1;i>=0;i--){var x=state.history[i];h+='<tr><td>'+esc(x.time)+'</td><td>'+esc(x.agent)+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.detail)+'</td></tr>';}
+ return h+'</table></div></div>';
+};
+pages["Command Center"]=function(){
+ return '<div class="title"><div><h1>Command Center</h1><div class="sub">Run your daily workflow without Power Automate.</div></div></div>'+
+ '<div class="grid three"><div class="card"><div class="label">Email Delivery</div><div class="value '+(emailReady()?"goodtxt":"warntxt")+'">'+(emailReady()?"READY":"NOT CONFIGURED")+'</div><p class="sub">Browser sends through EmailJS when configured.</p></div>'+
+ '<div class="card"><div class="label">Persistence</div><div class="value goodtxt">ENABLED</div><p class="sub">Data, notes, approvals, and history use browser storage.</p></div>'+
+ '<div class="card"><div class="label">Daily Workflow</div><div class="value goodtxt">READY</div><p class="sub">Import → review → approve → send → history.</p></div></div>'+
+ '<div class="card" style="margin-top:14px"><h2>Daily Run</h2><p class="sub">The button sends each agent a personalized report using the email address stored for that agent. Configure EmailJS first.</p><div class="actions"><button class="btn primary" id="sendAllBtn">Send All Daily Reports</button><button class="btn" id="settingsBtn">Open Settings</button></div></div>';
+};
+pages.Settings=function(){
+ var s=state.settings;
+ return '<div class="title"><div><h1>Settings</h1><div class="sub">Everything is stored locally in this browser. Do not enter an EmailJS private/secret key here.</div></div></div>'+
+ '<div class="card"><h2>Team</h2><div class="form-grid"><label>Supervisor / Manager name<input id="managerName" value="'+esc(s.managerName)+'"></label><label>Team name<input id="teamName" value="'+esc(s.teamName)+'"></label><label>Default sender name<input id="senderName" value="'+esc(s.defaultSenderName)+'"></label></div></div>'+
+ '<div class="card" style="margin-top:14px"><h2>EmailJS Browser Delivery</h2><p class="sub">Create an EmailJS service and template, then paste only the public key, service ID, and template ID below. No Power Automate is required.</p>'+
+ '<div class="form-grid"><label>Public key<input id="publicKey" value="'+esc(s.emailjsPublicKey)+'" placeholder="e.g. public_xxxxx"></label><label>Service ID<input id="serviceId" value="'+esc(s.emailjsServiceId)+'" placeholder="e.g. service_xxxxx"></label><label class="full">Template ID<input id="templateId" value="'+esc(s.emailjsTemplateId)+'" placeholder="e.g. template_xxxxx"></label></div>'+
+ '<p class="notice" style="margin-top:12px">Your EmailJS template should accept: <b>to_email, agent_name, report_date, performance_summary, motivation, improvement, action_plan, manager_name, team_name, subject</b>.</p>'+
+ '<div class="actions" style="margin-top:12px"><button class="btn primary" id="saveSettings">Save Settings</button><button class="btn" id="testEmail">Test Email Configuration</button></div></div>'+
+ '<div class="card" style="margin-top:14px"><h2>Performance Targets</h2><div class="statline"><span>AHT</span><b>'+TARGET.aht+' seconds</b></div><div class="statline"><span>QA</span><b>'+pct(TARGET.qa)+'</b></div><div class="statline"><span>CSAT</span><b>'+pct(TARGET.csat)+'</b></div><div class="statline"><span>Productivity</span><b>'+pct(TARGET.productivity)+'</b></div><div class="statline"><span>FCR</span><b>'+pct(TARGET.fcr)+'</b></div><div class="statline"><span>Adherence</span><b>'+pct(TARGET.adherence)+'</b></div></div>'+
+ '<div class="card" style="margin-top:14px"><h2>Local Data</h2><button class="btn warn" id="resetBtn">Reset Local Demo Data</button></div>';
+};
+
+function emailReady(){var s=state.settings;return !!(s.emailjsPublicKey&&s.emailjsServiceId&&s.emailjsTemplateId&&window.emailjs);}
+function saveSettings(){
+ state.settings.managerName=document.getElementById("managerName").value.trim();
+ state.settings.teamName=document.getElementById("teamName").value.trim();
+ state.settings.defaultSenderName=document.getElementById("senderName").value.trim()||"BPO Performance Copilot";
+ state.settings.emailjsPublicKey=document.getElementById("publicKey").value.trim();
+ state.settings.emailjsServiceId=document.getElementById("serviceId").value.trim();
+ state.settings.emailjsTemplateId=document.getElementById("templateId").value.trim();
+ save();toast("Settings saved on this device.");render();
+}
+function setApproval(name,s){state.approvals[name]={status:s,updated:new Date().toLocaleString()};addHistory(name,"Approval",s);openAgent(name);}
+function openAgent(name){
+ var r=null;for(var i=0;i<state.data.length;i++)if(state.data[i].agent===name)r=state.data[i];if(!r)return;
+ var s=getStatus(r),note=state.notes[name]||"",ap=state.approvals[name]?state.approvals[name].status:"Draft";
+ var canSend=r.email&&emailReady();
+ document.getElementById("modal").innerHTML='<div class="box"><div class="title"><div><h2>'+esc(name)+' — Daily Performance</h2><div class="sub">'+esc(r.date||new Date().toISOString().slice(0,10))+' · '+esc(r.email||"No email set")+'</div></div><button class="btn" id="closeBtn">Close</button></div>'+
+ '<div class="grid three"><div class="card"><div class="label">AHT</div><div class="value">'+r.aht+'s</div></div><div class="card"><div class="label">QA</div><div class="value">'+pct(r.qa)+'</div></div><div class="card"><div class="label">CSAT</div><div class="value">'+pct(r.csat)+'</div></div></div>'+
+ '<div class="notice" style="margin-top:13px">Status: <b>'+s[0]+'</b> &nbsp; Primary Gap: <b>'+s[2]+'</b><br><small class="muted">'+esc(trendText(r))+'</small></div>'+
+ '<h3>Motivation</h3><div class="message">'+esc(motivation(r))+'</div>'+
+ '<h3>What Needs Improvement</h3><div class="message">'+esc(focus(r))+'</div>'+
+ '<h3>Action Plan</h3><div class="message">'+esc(actionPlan(r))+'</div>'+
+ '<h3>Supervisor Notes</h3><textarea id="note">'+esc(note)+'</textarea>'+
+ '<div class="actions" style="margin-top:10px"><button class="btn" id="saveNote">Save Notes</button><button class="btn primary" id="approve">Approve</button><button class="btn warn" id="revise">Needs Revision</button><button class="btn good" id="sendOne" '+(canSend?'':'disabled')+'>Send Daily Report</button></div>'+
+ '<p class="sub">Workflow: '+esc(ap)+'. '+(canSend?"Ready to send.":"Set the agent email and EmailJS settings before sending.")+'</p></div>';
+ document.getElementById("modal").className="modal show";
+ document.getElementById("closeBtn").onclick=closeModal;
+ document.getElementById("saveNote").onclick=function(){state.notes[name]=document.getElementById("note").value;addHistory(name,"Supervisor Notes","Saved locally");openAgent(name);};
+ document.getElementById("approve").onclick=function(){setApproval(name,"Approved");};
+ document.getElementById("revise").onclick=function(){setApproval(name,"Needs Revision");};
+ var sb=document.getElementById("sendOne");if(sb)sb.onclick=function(){sendReport(r);};
+}
+function closeModal(){document.getElementById("modal").className="modal";}
+function sendReport(r){
+ if(!emailReady()){toast("Configure EmailJS in Settings first.");go("Settings");return;}
+ if(!r.email){toast("Add an email address for "+r.agent+" first.");return;}
+ try{emailjs.init({publicKey:state.settings.emailjsPublicKey});}catch(e){}
+ var s=getStatus(r), subject="Daily Performance — "+r.agent+" — "+(r.date||"Today");
+ var params={
+  to_email:r.email,agent_name:r.agent,report_date:r.date||new Date().toLocaleDateString(),
+  performance_summary:summary(r),motivation:motivation(r),improvement:focus(r),action_plan:actionPlan(r),
+  manager_name:state.settings.managerName||"Supervisor",team_name:state.settings.teamName||"Team",
+  subject:subject
+ };
+ toast("Sending to "+r.email+"…");
+ emailjs.send(state.settings.emailjsServiceId,state.settings.emailjsTemplateId,params).then(function(){
+  addHistory(r.agent,"Daily Report Sent","Email sent to "+r.email);
+  toast("Daily report sent to "+r.email);
+ },function(err){
+  addHistory(r.agent,"Send Failed",err&&err.text?err.text:"EmailJS error");
+  toast("Send failed. Check EmailJS settings/template.");
+ });
+}
+function sendAll(){
+ if(!emailReady()){toast("Configure EmailJS in Settings first.");go("Settings");return;}
+ var list=state.data.filter(function(r){return !!r.email;});
+ if(!list.length){toast("No agent email addresses are configured.");return;}
+ var i=0, ok=0;
+ function next(){
+  if(i>=list.length){toast("Daily run finished: "+ok+" sent.");return;}
+  var r=list[i++];
+  emailjs.send(state.settings.emailjsServiceId,state.settings.emailjsTemplateId,{
+   to_email:r.email,agent_name:r.agent,report_date:r.date||new Date().toLocaleDateString(),
+   performance_summary:summary(r),motivation:motivation(r),improvement:focus(r),action_plan:actionPlan(r),
+   manager_name:state.settings.managerName||"Supervisor",team_name:state.settings.teamName||"Team",
+   subject:generatedSubject(r)
+  }).then(function(){ok++;addHistory(r.agent,"Daily Report Sent","Email sent to "+r.email);next();},
+  function(err){addHistory(r.agent,"Send Failed",err&&err.text?err.text:"EmailJS error");next();});
+ }
+ try{emailjs.init({publicKey:state.settings.emailjsPublicKey});}catch(e){}
+ next();
+}
+function removeAgent(name){
+  var count=state.data.filter(function(r){return r.agent===name;}).length;
+  if(!count){toast("Agent not found.");return;}
+  if(!window.confirm("Remove "+name+" from the agent list? This will remove all performance records for this agent from this browser."))return;
+  state.data=state.data.filter(function(r){return r.agent!==name;});
+  delete state.notes[name];
+  delete state.approvals[name];
+  addHistory(name,"Agent Removed","Removed "+count+" performance record"+(count===1?"":"s"));
+  save();
+  closeModal();
+  render();
+  toast(name+" removed from the agent list.");
+}
+
+function addAgentDialog(){
+ document.getElementById("modal").innerHTML='<div class="box"><div class="title"><div><h2>Add Agent</h2><div class="sub">Enter today’s performance data.</div></div><button class="btn" id="closeBtn">Close</button></div><div class="form-grid">'+
+ '<label>Agent name<input id="aName"></label><label>Email address<input id="aEmail" type="email"></label><label>Date<input id="aDate" type="date" value="'+new Date().toISOString().slice(0,10)+'"></label>'+
+ '<label>AHT (seconds)<input id="aAht" type="number" value="600"></label><label>QA (e.g. 90%)<input id="aQa" value="90%"></label><label>CSAT (e.g. 90%)<input id="aCsat" value="90%"></label>'+
+ '<label>Productivity (e.g. 95%)<input id="aProd" value="95%"></label><label>FCR (e.g. 85%)<input id="aFcr" value="85%"></label><label>Adherence (e.g. 95%)<input id="aAdh" value="95%"></label></div>'+
+ '<div class="actions" style="margin-top:12px"><button class="btn primary" id="createAgent">Add Agent</button></div></div>';
+ document.getElementById("modal").className="modal show";document.getElementById("closeBtn").onclick=closeModal;
+ document.getElementById("createAgent").onclick=function(){
+  var name=document.getElementById("aName").value.trim();if(!name){toast("Enter an agent name.");return;}
+  function ratio(id){var v=document.getElementById(id).value.replace("%","");return Number(v)/100;}
+  state.data.push({date:document.getElementById("aDate").value,agent:name,email:document.getElementById("aEmail").value.trim(),aht:num(document.getElementById("aAht").value),qa:ratio("aQa"),csat:ratio("aCsat"),productivity:ratio("aProd"),fcr:ratio("aFcr"),adherence:ratio("aAdh")});
+  addHistory(name,"Agent Added","Added manually");closeModal();render();
+ };
+}
+function importDialog(){
+ document.getElementById("modal").innerHTML='<div class="box"><div class="title"><div><h2>Import Excel / CSV</h2><div class="sub">Import your daily team performance directly in the browser.</div></div><button class="btn" id="closeBtn">Close</button></div>'+
+ '<div class="notice">Recommended columns: Date, Agent, Email, AHT, QA, CSAT, Productivity, FCR, Adherence. Percentages can be written as 90% or 0.90.</div>'+
+ '<p><input type="file" id="dataFile" accept=".xlsx,.xls,.csv"></p><div id="imsg" class="notice">Waiting for file.</div></div>';
+ document.getElementById("modal").className="modal show";document.getElementById("closeBtn").onclick=closeModal;
+ document.getElementById("dataFile").onchange=function(){
+  var f=this.files[0];if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+   try{
+    var wb=XLSX.read(new Uint8Array(e.target.result),{type:"array"}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:""});
+    var mapped=rows.map(function(x){
+     function get(keys){for(var i=0;i<keys.length;i++)if(x[keys[i]]!==undefined)return x[keys[i]];return "";}
+     function ratio(v){if(typeof v==="string"&&v.indexOf("%")>=0)return parseFloat(v)/100;var n=Number(v);return n>1?n/100:n;}
+     return {date:String(get(["Date","date"])||new Date().toISOString().slice(0,10)),agent:String(get(["Agent","agent","Name","name"])),email:String(get(["Email","email","Agent Email","agent_email"])),
+      aht:Number(get(["AHT","aht"]))||0,qa:ratio(get(["QA","qa"])),csat:ratio(get(["CSAT","csat"])),productivity:ratio(get(["Productivity","productivity"])),fcr:ratio(get(["FCR","fcr"])),adherence:ratio(get(["Adherence","adherence"]))};
+    }).filter(function(r){return r.agent;});
+    if(!mapped.length)throw new Error("No agent rows found.");
+    state.data=mapped;addHistory("Team","Import","Imported "+mapped.length+" agent rows from "+f.name);save();closeModal();render();toast("Imported "+mapped.length+" agents.");
+   }catch(err){document.getElementById("imsg").textContent="Import failed: "+err.message;}
+  };
+  reader.readAsArrayBuffer(f);
+ };
+}
+function resetDemo(){if(window.confirm("Reset all local data and restore demo agents?")){try{localStorage.removeItem(KEY);}catch(e){}window.location.reload();}}
+function bindPage(){
+ document.querySelectorAll("#app [data-agent]").forEach(function(b){b.onclick=function(){openAgent(b.dataset.agent);};});document.querySelectorAll("#app [data-remove-agent]").forEach(function(b){b.onclick=function(e){e.stopPropagation();removeAgent(b.dataset.removeAgent);};});
+ var q=document.getElementById("q");if(q)q.oninput=filterRows;
+ var st=document.getElementById("st");if(st)st.onchange=filterRows;
+ var ids=["importBtn"];ids.forEach(function(id){var b=document.getElementById(id);if(b)b.onclick=importDialog;});
+ var add=document.getElementById("addBtn");if(add)add.onclick=addAgentDialog;
+ var send=document.getElementById("sendAllBtn");if(send)send.onclick=sendAll;
+ var k=document.getElementById("kpiBtn");if(k)k.onclick=function(){go("KPI & Performance");};
+ var set=document.getElementById("settingsBtn");if(set)set.onclick=function(){go("Settings");};
+ var saveS=document.getElementById("saveSettings");if(saveS)saveS.onclick=saveSettings;
+ var reset=document.getElementById("resetBtn");if(reset)reset.onclick=resetDemo;
+ var test=document.getElementById("testEmail");if(test)test.onclick=function(){if(!emailReady()){toast("Complete EmailJS settings first.");return;}var r=state.data.find(function(x){return x.email;});if(!r){toast("Add at least one agent email first.");return;}sendReport(r);};
+}
+function filterRows(){var q=(document.getElementById("q")||{}).value||"",s=(document.getElementById("st")||{}).value||"",rows=document.querySelectorAll("#kt tbody tr");for(var i=0;i<rows.length;i++){var t=rows[i].textContent.toLowerCase();rows[i].style.display=(!q||t.indexOf(q.toLowerCase())>=0)&&(!s||t.indexOf(s.toLowerCase())>=0)?"":"none";}}
+document.addEventListener("click",function(e){if(e.target.id==="modal")closeModal();});
+window.addEventListener("error",function(e){var el=document.getElementById("error");if(el){el.style.display="block";el.innerHTML="<b>App error:</b> "+esc(e.message);}});
+render();
+})();
+</script>
+
+
+<script>
+(function(){
+  var app=document.getElementById("app");
+  if(!app) return;
+
+  function animatePage(){
+    app.classList.remove("nav-transition");
+    void app.offsetWidth;
+    app.classList.add("nav-transition");
+    window.setTimeout(function(){app.classList.remove("nav-transition");},480);
+  }
+
+  var observer=new MutationObserver(function(records){
+    var changed=records.some(function(r){return r.type==="childList" && (r.addedNodes.length || r.removedNodes.length);});
+    if(changed) animatePage();
+  });
+  observer.observe(app,{childList:true,subtree:false});
+
+  document.addEventListener("click",function(e){
+    var navButton=e.target.closest && e.target.closest("nav button");
+    if(navButton){
+      navButton.classList.remove("nav-click");
+      void navButton.offsetWidth;
+      navButton.classList.add("nav-click");
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
